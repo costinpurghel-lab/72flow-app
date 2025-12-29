@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>72flow - Dashboard</title>
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+
+    <script src="https://sdk.amazonaws.com/js/aws-sdk-2.1000.0.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: #0A0E27;
+            color: #FFFFFF;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 430px;
+            margin: 0 auto;
+            padding-bottom: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0055A4 0%, #002D62 100%);
+            padding: 20px;
+            border-bottom-left-radius: 25px;
+            border-bottom-right-radius: 25px;
+            margin-bottom: 20px;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .logo-72 {
+            color: #00A8E8;
+        }
+
+        .logo-flow {
+            color: #FFFFFF;
+            font-weight: 400;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-badge.connected {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10B981;
+        }
+
+        .status-badge.offline {
+            background: rgba(239, 68, 68, 0.2);
+            color: #EF4444;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .status-badge.connected .status-dot {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .device-info {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .sensors-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            padding: 0 20px;
+        }
+
+        .sensor-card {
+            background: #1A2347;
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .sensor-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .sensor-label {
+            font-size: 12px;
+            color: #A0AEC0;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .sensor-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            line-height: 1;
+        }
+
+        .sensor-unit {
+            font-size: 16px;
+            color: #A0AEC0;
+            font-weight: 400;
+        }
+
+        .sensor-status {
+            font-size: 13px;
+            color: #10B981;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px 20px;
+            color: #A0AEC0;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #0088CC;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .last-update {
+            text-align: center;
+            padding: 15px 20px;
+            font-size: 12px;
+            color: #718096;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-top">
+                <div class="logo">
+                    <span class="logo-72">72</span><span class="logo-flow">flow</span>
+                </div>
+                <div id="status-badge" class="status-badge offline">
+                    <span class="status-dot"></span>
+                    <span>Offline</span>
+                </div>
+            </div>
+            <div id="device-info" class="device-info">Device: --</div>
+        </div>
+
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <div>Connecting...</div>
+        </div>
+
+        <div id="sensors" class="sensors-grid" style="display: none;">
+            <div class="sensor-card">
+                <div class="sensor-icon">💧</div>
+                <div class="sensor-label">TDS</div>
+                <div class="sensor-value">
+                    <span id="tds-value">--</span>
+                    <span class="sensor-unit">ppm</span>
+                </div>
+                <div id="tds-status" class="sensor-status">✓ --</div>
+            </div>
+
+            <div class="sensor-card">
+                <div class="sensor-icon">🌡️</div>
+                <div class="sensor-label">Temperature</div>
+                <div class="sensor-value">
+                    <span id="temp-value">--</span>
+                    <span class="sensor-unit">°C</span>
+                </div>
+                <div id="temp-status" class="sensor-status">✓ --</div>
+            </div>
+
+            <div class="sensor-card">
+                <div class="sensor-icon">💨</div>
+                <div class="sensor-label">Flow Rate</div>
+                <div class="sensor-value">
+                    <span id="flow-value">--</span>
+                    <span class="sensor-unit">L/min</span>
+                </div>
+                <div id="flow-status" class="sensor-status">✓ --</div>
+            </div>
+
+            <div class="sensor-card">
+                <div class="sensor-icon">📏</div>
+                <div class="sensor-label">Pressure</div>
+                <div class="sensor-value">
+                    <span id="pressure-value">--</span>
+                    <span class="sensor-unit">bar</span>
+                </div>
+                <div id="pressure-status" class="sensor-status">✓ --</div>
+            </div>
+        </div>
+
+        <div id="last-update" class="last-update" style="display: none;">Last update: --</div>
+    </div>
+
+    <script>
+        const AWS_CONFIG = {
+            identityPoolId: 'eu-north-1:748daac9-8ebb-43ed-8221-b6adeb292108',
+            region: 'eu-north-1',
+            iotEndpoint: 'acigxt86vbbft-ats.iot.eu-north-1.amazonaws.com'
+        };
+
+        let iotData = null;
+        let deviceId = null;
+        let updateInterval = null;
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            console.log('[STARTUP] Dashboard loaded');
+
+            // Check localStorage
+            deviceId = localStorage.getItem('72flow_deviceId');
+            const configured = localStorage.getItem('72flow_configured');
+
+            // Redirect to setup if not configured
+            if (!deviceId || !configured) {
+                console.log('[STARTUP] Not configured, redirecting to setup...');
+                window.location.href = 'setup.html';
+                return;
+            }
+
+            console.log('[STARTUP] Device ID:', deviceId);
+            document.getElementById('device-info').textContent = `Device: ${deviceId}`;
+
+            await initializeAWS();
+        });
+
+        async function initializeAWS() {
+            try {
+                console.log('[AWS] Initializing...');
+
+                AWS.config.region = AWS_CONFIG.region;
+                AWS.config.credentials = new AWS.CognitoIdentityCredentials({
+                    IdentityPoolId: AWS_CONFIG.identityPoolId
+                });
+
+                await AWS.config.credentials.getPromise();
+                console.log('[AWS] ✓ Credentials obtained');
+
+                iotData = new AWS.IotData({
+                    endpoint: AWS_CONFIG.iotEndpoint,
+                    region: AWS_CONFIG.region
+                });
+
+                console.log('[AWS] ✓ IoT client created');
+
+                await updateSensorData();
+
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('sensors').style.display = 'grid';
+                document.getElementById('last-update').style.display = 'block';
+
+                updateInterval = setInterval(updateSensorData, 5000);
+
+                console.log('[AWS] ✓ Initialization complete');
+            } catch (error) {
+                console.error('[AWS] Error:', error);
+                updateStatus('offline');
+                document.getElementById('loading').innerHTML = `
+                    <div style="color: #EF4444;">❌ Connection failed<br><small>${error.message}</small></div>
+                `;
+            }
+        }
+
+        async function updateSensorData() {
+            if (!iotData || !deviceId) return;
+
+            try {
+                const data = await iotData.getThingShadow({ thingName: deviceId }).promise();
+                const shadow = JSON.parse(data.payload);
+
+                console.log('[AWS] Shadow:', shadow);
+
+                if (shadow.state?.reported?.sensors) {
+                    const s = shadow.state.reported.sensors;
+
+                    // Check data freshness
+                    const lastUpdate = shadow.metadata?.reported?.sensors?.timestamp || 0;
+                    const now = Math.floor(Date.now() / 1000);
+                    const isOnline = (now - lastUpdate) < 60;
+
+                    if (s.tds !== undefined) {
+                        document.getElementById('tds-value').textContent = s.tds.toFixed(1);
+                        document.getElementById('tds-status').textContent = '✓ Excellent';
+                    }
+
+                    if (s.temp !== undefined) {
+                        document.getElementById('temp-value').textContent = s.temp.toFixed(1);
+                        document.getElementById('temp-status').textContent = '✓ Optimal';
+                    }
+
+                    if (s.flow_rate !== undefined) {
+                        document.getElementById('flow-value').textContent = s.flow_rate.toFixed(2);
+                        document.getElementById('flow-status').textContent = s.flow_rate > 0 ? '✓ Active' : '○ Idle';
+                    }
+
+                    if (s.pressure_in !== undefined) {
+                        document.getElementById('pressure-value').textContent = s.pressure_in.toFixed(2);
+                        document.getElementById('pressure-status').textContent = '✓ Good';
+                    }
+
+                    const updateTime = new Date(lastUpdate * 1000).toLocaleTimeString();
+                    document.getElementById('last-update').textContent =
+                        `Last update: ${updateTime}${isOnline ? '' : ' (Stale)'}`;
+
+                    updateStatus(isOnline ? 'connected' : 'offline');
+                }
+            } catch (error) {
+                console.error('[AWS] Shadow error:', error.message);
+                updateStatus('offline');
+            }
+        }
+
+        function updateStatus(status) {
+            const badge = document.getElementById('status-badge');
+            badge.className = `status-badge ${status}`;
+            badge.innerHTML = `
+                <span class="status-dot"></span>
+                <span>${status === 'connected' ? 'Connected' : 'Offline'}</span>
+            `;
+        }
+    </script>
+</body>
+
+</html>

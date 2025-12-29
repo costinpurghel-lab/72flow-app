@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>72flow | Setup Helper</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e3c72;
+            --accent: #ff9800;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --text-dim: #94a3b8;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 400px;
+            width: 100%;
+            background: var(--card);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .logo h1 {
+            margin: 0;
+            font-size: 28px;
+            background: linear-gradient(90deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        h2 {
+            font-size: 18px;
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--text-dim);
+        }
+
+        .step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 25px;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .step-num {
+            background: var(--primary);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            flex-shrink: 0;
+            margin-right: 15px;
+            font-size: 14px;
+        }
+
+        .step-text {
+            font-size: 15px;
+            line-height: 1.4;
+        }
+
+        .input-group {
+            margin-top: 30px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .password-container {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: border 0.3s;
+        }
+
+        .password-container input {
+            padding-right: 45px;
+            margin-bottom: 0;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--text-dim);
+            font-size: 18px;
+            user-select: none;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: var(--accent);
+            color: #000;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        button:disabled {
+            background: #475569;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: var(--accent);
+            min-height: 20px;
+        }
+
+        .view-panel {
+            display: none;
+        }
+
+        .view-panel.active {
+            display: block;
+        }
+
+        .success-box {
+            text-align: center;
+        }
+
+        .success-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container view-panel active" id="lang-view">
+        <div class="logo">
+            <h1>72flow</h1>
+        </div>
+        <h2 id="lang-title">Choose your language</h2>
+
+        <select id="lang-select" onchange="updateLanguage()">
+            <option value="en">🇬🇧 English</option>
+            <option value="de">🇩🇪 Deutsch</option>
+            <option value="fr">🇫🇷 Français</option>
+            <option value="it">🇮🇹 Italiano</option>
+            <option value="ro">🇷🇴 Română</option>
+        </select>
+
+        <button onclick="showWiFiView()" id="btn-next">NEXT</button>
+    </div>
+
+    <div class="container view-panel" id="setup-form">
+        <div class="logo">
+            <h1>72flow</h1>
+        </div>
+        <h2 id="setup-subtitle">Connection Helper</h2>
+
+        <div class="step" style="animation-delay: 0.1s">
+            <div class="step-num">1</div>
+            <div class="step-text" id="step1-text">Connect your phone to the 72flow device WiFi network.</div>
+        </div>
+
+        <div class="step" style="animation-delay: 0.2s">
+            <div class="step-num">2</div>
+            <div class="step-text" id="step2-text">Enter your home WiFi details below.</div>
+        </div>
+
+        <div class="input-group">
+            <label id="lbl-ssid">WiFi SSID (Name)</label>
+            <input type="text" id="wifi-ssid" placeholder="e.g. Home_Network" required>
+
+            <label id="lbl-pass">WiFi Password</label>
+            <div class="password-container">
+                <input type="password" id="wifi-pass" placeholder="••••••••">
+                <span class="toggle-password" onclick="togglePassword()">👁️</span>
+            </div>
+
+            <button id="send-btn" onclick="sendCredentials()">SAVE & CONNECT</button>
+        </div>
+
+        <div class="status" id="status-msg"></div>
+    </div>
+
+    <div class="container view-panel" id="success-view">
+        <div class="success-box">
+            <div class="success-icon">✅</div>
+            <h1 id="success-title">Success!</h1>
+            <p id="success-msg-main">Your device is rebooting and connecting to your WiFi.</p>
+            <p id="success-msg-sub" style="color: var(--text-dim); font-size: 14px;">You can now switch your phone back
+                to your normal WiFi.</p>
+            <button onclick="goToDashboard()" id="btn-dashboard" style="background: var(--primary); color: white;">GO TO
+                DASHBOARD</button>
+            <button onclick="window.location.reload()" id="btn-reset">SETUP ANOTHER DEVICE</button>
+        </div>
+    </div>
+
+    <script>
+        const translations = {
+            en: {
+                title: "Choose your language",
+                helper: "Connection Helper",
+                step1: "Connect your phone to the 72flow device WiFi network.",
+                step2: "Enter your home WiFi details below.",
+                ssid: "WiFi SSID (Name)",
+                pass: "WiFi Password",
+                save: "SAVE & CONNECT",
+                sending: "SENDING...",
+                connecting: "Connecting to device...",
+                success: "Success!",
+                reboot: "Your device is rebooting and connecting to your WiFi.",
+                back: "You can now switch your phone back to your normal WiFi.",
+                another: "SETUP ANOTHER DEVICE",
+                btnNext: "NEXT",
+                btnDashboard: "GO TO DASHBOARD",
+                errWifi: "⚠️ Please enter a WiFi Name",
+                errFail: "❌ Connection Failed. Are you connected to the 72flow WiFi?"
+            },
+            de: {
+                title: "Sprache wählen",
+                helper: "Verbindungsassistent",
+                step1: "Verbinden Sie Ihr Handy mit dem 72flow WLAN.",
+                step2: "Geben Sie Ihre WLAN-Daten unten ein.",
+                ssid: "WLAN Name (SSID)",
+                pass: "WLAN Passwort",
+                save: "SPEICHERN & VERBINDEN",
+                sending: "SENDET...",
+                connecting: "Verbindung zum Gerät...",
+                success: "Erfolg!",
+                reboot: "Ihr Gerät startet neu und verbindet sich.",
+                back: "Sie können nun zu Ihrem normalen WLAN zurückkehren.",
+                another: "WEITERES GERÄT EINRICHTEN",
+                btnNext: "WEITER",
+                btnDashboard: "ZUM DASHBOARD",
+                errWifi: "⚠️ Bitte WLAN-Namen eingeben",
+                errFail: "❌ Verbindung fehlgeschlagen. Sind Sie mit dem 72flow WLAN verbunden?"
+            },
+            fr: {
+                title: "Choisissez votre langue",
+                helper: "Assistant de connexion",
+                step1: "Connectez votre téléphone au réseau WiFi 72flow.",
+                step2: "Entrez vos identifiants WiFi ci-dessous.",
+                ssid: "Nom du WiFi (SSID)",
+                pass: "Mot de passe WiFi",
+                save: "ENREGISTRER & CONNECTER",
+                sending: "ENVOI...",
+                connecting: "Connexion à l'appareil...",
+                success: "Succès !",
+                reboot: "Votre appareil redémarre et se connecte.",
+                back: "Vous pouvez maintenant revenir à votre WiFi normal.",
+                another: "CONFIGURER UN AUTRE APPAREIL",
+                btnNext: "SUIVANT",
+                btnDashboard: "ALLER AU TABLEAU DE BORD",
+                errWifi: "⚠️ Veuillez entrer un nom WiFi",
+                errFail: "❌ Échec de connexion. Êtes-vous connecté au WiFi 72flow ?"
+            },
+            it: {
+                title: "Scegli la tua lingua",
+                helper: "Assistente di connessione",
+                step1: "Collega il telefono alla rete WiFi del dispositivo 72flow.",
+                step2: "Inserisci i dettagli del tuo WiFi qui sotto.",
+                ssid: "Nome WiFi (SSID)",
+                pass: "Password WiFi",
+                save: "SALVA E CONNETTI",
+                sending: "INVIO...",
+                connecting: "Connessione al dispositivo...",
+                success: "Successo!",
+                reboot: "Il dispositivo si sta riavviando e connettendo.",
+                back: "Ora puoi tornare al tuo WiFi normale.",
+                another: "CONFIGURA UN ALTRO DISPOSITIVO",
+                btnNext: "AVANTI",
+                btnDashboard: "VAI ALLA DASHBOARD",
+                errWifi: "⚠️ Inserisci un nome WiFi",
+                errFail: "❌ Connessione fallita. Sei connesso al WiFi 72flow?"
+            },
+            ro: {
+                title: "Alege limba",
+                helper: "Asistent Conectare",
+                step1: "Conectează telefonul la rețeaua WiFi a dispozitivului 72flow.",
+                step2: "Introdu datele WiFi-ului tău mai jos.",
+                ssid: "Nume WiFi (SSID)",
+                pass: "Parolă WiFi",
+                save: "SALVEAZĂ & CONECTEAZĂ",
+                sending: "SE TRIMITE...",
+                connecting: "Conectare la dispozitiv...",
+                success: "Succes!",
+                reboot: "Dispozitivul se repornește și se conectează.",
+                back: "Te poți reconecta acum la WiFi-ul tău obișuit.",
+                another: "CONFIGUREAZĂ ALT DISPOZITIV",
+                btnNext: "ÎNAINTE",
+                btnDashboard: "LA DASHBOARD",
+                errWifi: "⚠️ Te rugăm să introduci numele WiFi",
+                errFail: "❌ Conectare eșuată. Ești conectat la WiFi-ul 72flow?"
+            }
+        };
+
+        function updateLanguage() {
+            const lang = document.getElementById('lang-select').value;
+            const t = translations[lang];
+
+            document.getElementById('lang-title').innerText = t.title;
+            document.getElementById('setup-subtitle').innerText = t.helper;
+            document.getElementById('step1-text').innerText = t.step1;
+            document.getElementById('step2-text').innerText = t.step2;
+            document.getElementById('lbl-ssid').innerText = t.ssid;
+            document.getElementById('lbl-pass').innerText = t.pass;
+            document.getElementById('send-btn').innerText = t.save;
+            document.getElementById('success-title').innerText = t.success;
+            document.getElementById('success-msg-main').innerText = t.reboot;
+            document.getElementById('success-msg-sub').innerText = t.back;
+            document.getElementById('btn-reset').innerText = t.another;
+            document.getElementById('btn-dashboard').innerText = t.btnDashboard;
+            document.getElementById('btn-next').innerText = t.btnNext;
+
+            localStorage.setItem('72flow_language', lang);
+        }
+
+        function togglePassword() {
+            const input = document.getElementById('wifi-pass');
+            const icon = document.querySelector('.toggle-password');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.innerText = '🙈';
+            } else {
+                input.type = 'password';
+                icon.innerText = '👁️';
+            }
+        }
+
+        function showWiFiView() {
+            document.getElementById('lang-view').classList.remove('active');
+            document.getElementById('setup-form').classList.add('active');
+        }
+
+        function goToDashboard() {
+            // Get the current URL
+            const currentUrl = window.location.href;
+
+            // If using file:// protocol, construct the path to index.html
+            if (currentUrl.startsWith('file://')) {
+                const setupPath = currentUrl;
+                const dashboardPath = setupPath.replace('setup.html', 'index.html');
+                window.location.href = dashboardPath;
+            } else {
+                // If using http:// or https://, just navigate normally
+                window.location.href = 'index.html';
+            }
+        }
+
+        // Initialize language
+        window.addEventListener('load', () => {
+            const savedLang = localStorage.getItem('72flow_language') || 'en';
+            document.getElementById('lang-select').value = savedLang;
+            updateLanguage();
+        });
+
+        async function sendCredentials() {
+            const ssid = document.getElementById('wifi-ssid').value;
+            const pass = document.getElementById('wifi-pass').value;
+            const btn = document.getElementById('send-btn');
+            const status = document.getElementById('status-msg');
+            const lang = document.getElementById('lang-select').value;
+            const t = translations[lang];
+
+            if (!ssid) {
+                status.innerText = t.errWifi;
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = t.sending;
+            status.innerText = t.connecting;
+
+            try {
+                // First, verify we can reach the device
+                status.innerText = "Checking connection to device...";
+                const testResponse = await fetch('http://192.168.4.1/', {
+                    method: 'GET',
+                    signal: AbortSignal.timeout(5000)
+                });
+
+                if (!testResponse.ok) {
+                    throw new Error("Cannot reach device. Please ensure you're connected to 72flow-WiFi network.");
+                }
+
+                status.innerText = t.connecting;
+
+                const formData = new URLSearchParams();
+                formData.append('ssid', ssid);
+                formData.append('password', pass);
+
+                console.log('Sending credentials to device...');
+                const response = await fetch('http://192.168.4.1/provision', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: formData,
+                    signal: AbortSignal.timeout(10000)
+                });
+
+                console.log('Response status:', response.status);
+                const responseText = await response.text();
+                console.log('Response text:', responseText);
+
+                if (response.ok) {
+                    // Parse JSON response
+                    try {
+                        const data = JSON.parse(responseText);
+                        console.log('Parsed response:', data);
+
+                        // Store device ID and configured flag
+                        if (data.deviceId) {
+                            localStorage.setItem('72flow_deviceId', data.deviceId);
+                            localStorage.setItem('72flow_configured', 'true');
+                            console.log('Device ID stored:', data.deviceId);
+                        }
+                    } catch (e) {
+                        console.warn('Could not parse JSON response:', e);
+                    }
+
+                    // Show success view
+                    document.getElementById('setup-form').classList.remove('active');
+                    document.getElementById('success-view').classList.add('active');
+
+                    // Auto-redirect to dashboard after 3 seconds
+                    setTimeout(() => {
+                        goToDashboard();
+                    }, 3000);
+                } else {
+                    throw new Error(`Device rejected: ${responseText}`);
+                }
+            } catch (err) {
+                console.error('Error details:', err);
+                let errorMsg = t.errFail;
+
+                if (err.name === 'TimeoutError' || err.name === 'AbortError') {
+                    errorMsg = "⏱️ Connection timeout. Are you connected to 72flow-WiFi?";
+                } else if (err.message.includes('NetworkError') || err.message.includes('Failed to fetch')) {
+                    errorMsg = "🌐 Network error. Please check you're connected to 72flow-WiFi network.";
+                } else if (err.message) {
+                    errorMsg = `❌ ${err.message}`;
+                }
+
+                status.innerText = errorMsg;
+                btn.disabled = false;
+                btn.innerText = t.save;
+            }
+        }
+    </script>
+</body>
+
+</html>
